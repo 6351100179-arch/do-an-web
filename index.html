@@ -7,6 +7,7 @@
 
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <style>
         * { box-sizing: border-box; }
@@ -16,7 +17,6 @@
         h2 { font-size: 18px; color: #0056b3; }
         h3 { font-size: 16px; color: #0056b3; }
 
-        /* Tabs */
         .tabs { display: flex; justify-content: center; margin-bottom: 20px; border-bottom: 2px solid #ddd; flex-wrap: wrap; gap: 4px; }
         .tab { padding: 10px 10px; cursor: pointer; font-weight: bold; color: #666; transition: 0.3s; font-size: 13px; text-align: center; flex: 1 1 auto; border-radius: 5px 5px 0 0;}
         .tab:hover { background: #f8f9fa; }
@@ -25,7 +25,6 @@
         .content.active { display: block; animation: fadeIn 0.5s; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* Dashboard & Stats */
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
         .stat-card { padding: 15px 5px; border-radius: 8px; color: white; text-align: center; }
         .stat-card h3 { margin: 0 0 5px 0; font-size: 12px; }
@@ -44,12 +43,10 @@
             100% { transform: translateX(0); }
         }
 
-        /* Form */
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; font-weight: bold; margin-bottom: 5px; color: #333; font-size: 14px; }
         .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
 
-        /* Buttons */
         button { padding: 12px 15px; cursor: pointer; background: #0056b3; color: white; border: none; border-radius: 5px; font-weight: bold; font-size: 16px; transition: 0.3s; width: 100%; margin-bottom: 10px;}
         button:hover { background: #004494; }
         button:disabled { background: #999; cursor: not-allowed; }
@@ -58,45 +55,160 @@
         .btn-danger { background: #dc3545; } .btn-danger:hover { background: #c82333; }
         .btn-download { background: #17a2b8; padding: 6px 10px; font-size: 12px; width: auto; margin: 0; display: inline-block;} .btn-download:hover { background: #138496; }
 
-        /* Table */
         .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }
-        #dataTable, #historyTable, #presenceTable { width: 100%; min-width: 700px; border-collapse: collapse; }
+        #dataTable, #historyTable, #presenceTable, #warnTable, #rangeTable { width: 100%; min-width: 700px; border-collapse: collapse; }
         #dataTable th, #dataTable td,
         #historyTable th, #historyTable td,
-        #presenceTable th, #presenceTable td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 13px; white-space: nowrap; }
-        #dataTable th, #historyTable th, #presenceTable th { background: #f8f9fa; }
+        #presenceTable th, #presenceTable td,
+        #warnTable th, #warnTable td,
+        #rangeTable th, #rangeTable td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 13px; white-space: nowrap; }
+        #dataTable th, #historyTable th, #presenceTable th, #warnTable th, #rangeTable th { background: #f8f9fa; }
         .status-ok { color: green; font-weight: bold; } .status-bad { color: red; font-weight: bold; }
         .status-warn { color: #fd7e14; font-weight: bold; }
 
-        #qrcode-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; justify-content: center; max-height: 400px; overflow-y: auto; padding: 10px; border: 1px dashed #ccc;}
-        .qr-item { text-align: center; background: #fff; padding: 10px; border-radius: 5px; border: 1px solid #eee; width: 100px;}
-
-        /* Manual input */
         .manual-input { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
         .manual-input input { flex: 1 1 200px; padding: 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
         .manual-input button { flex: 0 0 auto; width: auto; margin: 0; }
 
-        /* Personal QR card */
         .qr-card { background: #fff; border: 3px solid #0056b3; border-radius: 12px; padding: 20px; max-width: 400px; margin: 20px auto; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
-        .qr-card img { width: 100px; height: 100px; object-fit: cover; border-radius: 50%; border: 3px solid #0056b3; margin-bottom: 10px; }
-        .qr-card h3 { margin: 5px 0; }
         .qr-card .qr-code { margin: 15px auto; display: flex; justify-content: center; }
         .qr-card p { margin: 5px 0; font-size: 14px; color: #555; }
 
-        /* Role selector */
         .role-bar { display: flex; gap: 8px; justify-content: center; margin-bottom: 15px; flex-wrap: wrap; }
         .role-btn { padding: 8px 16px; border: 2px solid #0056b3; background: #fff; color: #0056b3; border-radius: 20px; font-weight: bold; cursor: pointer; width: auto; margin: 0; font-size: 13px; }
         .role-btn.active { background: #0056b3; color: #fff; }
 
-        /* Info banner */
         .info-banner { background: #e6f2ff; border-left: 4px solid #0056b3; padding: 10px 15px; border-radius: 5px; font-size: 13px; color: #333; margin-bottom: 15px; }
         .info-banner strong { color: #0056b3; }
 
-        /* Toast */
         .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 12px 24px; border-radius: 8px; font-weight: bold; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
         .toast.show { opacity: 1; }
 
-        /* Responsive */
+        .warn-banner { background: #fff3cd; border-left: 4px solid #fd7e14; color: #664d03; padding: 10px 15px; border-radius: 5px; font-size: 13px; margin-bottom: 15px; }
+        .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
+        .filter-bar > div { flex: 1 1 140px; }
+        .filter-bar label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 4px; }
+        .filter-bar input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; }
+        .filter-bar button { flex: 0 0 auto; width: auto; margin: 0; }
+
+        /* ===== CỔNG CÔNG NHÂN ===== */
+        .worker-portal { display: none; }
+        .worker-portal.active { display: block; animation: fadeIn 0.4s; }
+
+        .w-hero {
+            background: linear-gradient(135deg, #0056b3 0%, #007bff 100%);
+            color: white; padding: 25px 20px; border-radius: 12px;
+            margin-bottom: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,86,179,0.3);
+        }
+        .w-hero h2 { color: white; margin: 0 0 5px 0; font-size: 22px; }
+        .w-hero .w-id { font-size: 13px; opacity: 0.9; }
+        .w-hero .w-status {
+            display: inline-block; margin-top: 12px; padding: 8px 20px;
+            border-radius: 20px; font-weight: bold; font-size: 14px;
+        }
+        .w-status.in { background: #28a745; color: white; }
+        .w-status.out { background: #dc3545; color: white; }
+
+        .w-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        @media (min-width: 600px) { .w-grid { grid-template-columns: repeat(4, 1fr); } }
+        .w-stat {
+            background: white; border: 2px solid #e0e0e0; border-radius: 10px;
+            padding: 15px 10px; text-align: center;
+        }
+        .w-stat .w-num { font-size: 26px; font-weight: bold; color: #0056b3; }
+        .w-stat .w-label { font-size: 12px; color: #666; margin-top: 4px; }
+
+        .w-alert {
+            background: #fff3cd; border-left: 5px solid #fd7e14;
+            padding: 12px 15px; border-radius: 8px; margin-bottom: 12px;
+            font-size: 14px; color: #664d03;
+        }
+        .w-alert.danger { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        .w-alert strong { display: block; margin-bottom: 4px; }
+
+        .w-card {
+            background: white; border-radius: 12px; padding: 20px;
+            margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .w-card h3 { margin-top: 0; color: #0056b3; font-size: 16px; }
+
+        .w-qr-big { display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .w-qr-big .qr-code { padding: 15px; background: white; border: 3px solid #0056b3; border-radius: 12px; }
+        .w-qr-big .qr-info { text-align: center; }
+        .w-qr-big .qr-info .name { font-size: 20px; font-weight: bold; color: #0056b3; }
+        .w-qr-big .qr-info .meta { font-size: 13px; color: #666; margin-top: 4px; }
+
+        .w-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .w-actions button { margin: 0; width: 100%; padding: 14px 10px; font-size: 14px; }
+        .w-actions .btn-call { background: #28a745; }
+        .w-actions .btn-call:hover { background: #218838; }
+        .w-actions .btn-share { background: #17a2b8; }
+        .w-actions .btn-share:hover { background: #138496; }
+        .w-actions .btn-logout { background: #6c757d; }
+        .w-actions .btn-logout:hover { background: #5a6268; }
+
+        .w-history-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 13px;
+        }
+        .w-history-item:last-child { border-bottom: none; }
+        .w-history-item .h-time { color: #666; font-size: 12px; }
+        .w-history-item .h-action { font-weight: bold; }
+        .w-history-item .h-action.in { color: #28a745; }
+        .w-history-item .h-action.out { color: #dc3545; }
+        .w-history-item .h-result { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+        .w-history-item .h-result.ok { background: #d4edda; color: #155724; }
+        .w-history-item .h-result.bad { background: #f8d7da; color: #721c24; }
+
+        .w-login-box {
+            max-width: 400px; margin: 40px auto; text-align: center;
+            padding: 30px 20px; background: white; border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .w-login-box h2 { color: #0056b3; margin-top: 0; }
+        .w-login-box p { color: #666; font-size: 14px; margin-bottom: 20px; }
+        .w-login-box input {
+            width: 100%; padding: 15px; font-size: 18px; text-align: center;
+            border: 2px solid #ddd; border-radius: 10px; margin-bottom: 15px;
+            letter-spacing: 2px; font-weight: bold;
+        }
+        .w-login-box input:focus { outline: none; border-color: #0056b3; }
+        .w-login-box button { padding: 15px; font-size: 16px; }
+
+        /* ===== ĐĂNG NHẬP BẢO VỆ ===== */
+        .guard-login-overlay {
+            position: fixed; inset: 0; background: linear-gradient(135deg, #1e3c72, #2a5298);
+            z-index: 9998; display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .guard-login-box {
+            background: white; border-radius: 16px; padding: 30px 25px;
+            max-width: 380px; width: 100%; text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .guard-login-box .icon { font-size: 50px; margin-bottom: 10px; }
+        .guard-login-box h2 { color: #0056b3; margin: 0 0 8px 0; font-size: 20px; }
+        .guard-login-box p { color: #666; font-size: 13px; margin-bottom: 20px; }
+        .guard-login-box input[type="password"] {
+            width: 100%; padding: 15px; font-size: 22px; text-align: center;
+            border: 2px solid #ddd; border-radius: 10px; letter-spacing: 6px;
+            font-weight: bold; margin-bottom: 15px;
+        }
+        .guard-login-box input[type="password"]:focus { outline: none; border-color: #0056b3; }
+        .guard-login-box button { padding: 15px; font-size: 16px; width: 100%; }
+        .guard-login-box .err { color: #dc3545; font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+        .guard-session-bar {
+            background: #fff3cd; border-left: 4px solid #fd7e14;
+            padding: 8px 12px; border-radius: 5px; font-size: 12px;
+            color: #664d03; margin-bottom: 10px; display: flex;
+            justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
+        .guard-session-bar button {
+            padding: 6px 12px; font-size: 12px; width: auto; margin: 0;
+            background: #dc3545;
+        }
+
         @media (min-width: 768px) {
             button { width: auto; }
             .btn-success, .btn-warning { width: 100%; }
@@ -109,28 +221,44 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- MÀN HÌNH ĐĂNG NHẬP BẢO VỆ -->
+<div id="guard-login-overlay" class="guard-login-overlay" style="display:none;">
+  <div class="guard-login-box">
+    <div class="icon">👮</div>
+    <h2>Đăng Nhập Bảo Vệ</h2>
+    <p>Nhập mã PIN để sử dụng chức năng quét QR tại cổng</p>
+    <input type="password" id="guard-pin-input" placeholder="••••••"
+           inputmode="numeric" maxlength="20" autocomplete="off"
+           onkeypress="if(event.key==='Enter') guardLogin()">
+    <button class="btn-success" id="guard-login-btn" onclick="guardLogin()">🔓 Đăng nhập</button>
+    <div class="err" id="guard-login-err"></div>
+  </div>
+</div>
+
 <div class="container">
     <h1>🏗️ Hệ Thống Quản Lý An Toàn Công Trình</h1>
 
-    <!-- Phân quyền -->
+    <div style="text-align:center; margin-bottom: 5px; font-size: 13px; color:#666; font-weight:bold;">BẠN ĐANG TRUY CẬP VỚI VAI TRÒ:</div>
     <div class="role-bar">
-        <button class="role-btn active" onclick="setRole('guard', this)">🛡️ Bảo vệ / Giám sát cổng</button>
-        <button class="role-btn" onclick="setRole('admin', this)">⚙️ Quản trị công trình</button>
-        <button class="role-btn" onclick="setRole('worker', this)">👷 Người ra vào</button>
+        <button class="role-btn active" onclick="setRole('guard', this)">👮 Lực lượng Bảo vệ</button>
+        <button class="role-btn" onclick="setRole('admin', this)">👔 Ban Quản lý / Chỉ huy</button>
+        <button class="role-btn" onclick="setRole('worker', this)">👷 Công nhân / Khách</button>
     </div>
 
     <div class="tabs">
-        <div class="tab active" onclick="switchTab('scan-qr')">📷 Quét QR</div>
-        <div class="tab" onclick="switchTab('register')">➕ Đăng Ký</div>
-        <div class="tab" onclick="switchTab('my-qr')">🪪 QR Cá Nhân</div>
-        <div class="tab" onclick="switchTab('admin')">📊 Dashboard</div>
+        <div class="tab active" onclick="switchTab('scan-qr')">📷 Check-in / Check-out</div>
+        <div class="tab" onclick="switchTab('register')">📝 Đăng ký & Cấp mã</div>
+        <div class="tab" onclick="switchTab('my-qr')">🪪 Tra cứu thẻ QR</div>
+        <div class="tab" onclick="switchTab('admin')">📈 Báo cáo thống kê</div>
     </div>
 
-    <!-- TAB 1: QUÉT QR & CHECK-IN/OUT -->
+    <!-- TAB 1: QUÉT QR (chỉ bảo vệ) -->
     <div id="scan-qr" class="content active">
         <div class="info-banner">
-            <strong>Hướng dẫn:</strong> Quét mã QR cá nhân hoặc mã tại cổng. Hệ thống tự động ghi nhận giờ vào/ra. Nếu camera khó quét (bụi/nắng), hãy dùng ô <strong>nhập mã thủ công</strong> bên dưới.
+            <strong>Hướng dẫn:</strong> Quét mã QR cá nhân hoặc mã tại cổng. Hệ thống tự động ghi nhận giờ vào/ra.
         </div>
+
+        <div id="warn-checkout" class="warn-banner" style="display:none;"></div>
 
         <div class="stats-grid">
             <div class="stat-card bg-blue"><h3>Tổng quét</h3><p id="stat-total">0</p></div>
@@ -151,11 +279,11 @@
         <div id="result-qr" class="result-box"></div>
     </div>
 
-    <!-- TAB 2: ĐĂNG KÝ MỚI -->
+    <!-- TAB 2: ĐĂNG KÝ -->
     <div id="register" class="content">
         <h2>Đăng Ký Mới</h2>
         <div class="info-banner">
-            <strong>Lưu ý:</strong> Khách/nhà thầu sẽ được cấp <strong>mã QR tạm thời</strong> theo khung giờ. Công nhân cần có chứng chỉ an toàn.
+            <strong>Lưu ý:</strong> Chỉ Ban Quản lý mới có quyền đăng ký.
         </div>
 
         <div class="form-group">
@@ -181,6 +309,10 @@
             <input type="text" id="reg-cccd" placeholder="Nhập số CCCD">
         </div>
         <div class="form-group">
+            <label>Số điện thoại liên lạc:</label>
+            <input type="tel" id="reg-phone" placeholder="VD: 0901234567">
+        </div>
+        <div class="form-group">
             <label>Đơn Vị / Nhà thầu:</label>
             <input type="text" id="reg-unit" placeholder="Nhập tên đơn vị">
         </div>
@@ -202,20 +334,20 @@
         <div class="form-group">
             <label>Khung giờ hiệu lực (cho khách/nhà thầu):</label>
             <div style="display:flex; gap:8px;">
-                <input type="datetime-local" id="reg-valid-from" style="flex:1;">
-                <input type="datetime-local" id="reg-valid-to" style="flex:1;">
+                <div style="flex:1;"><small>Có hiệu lực từ:</small><input type="datetime-local" id="reg-valid-from"></div>
+                <div style="flex:1;"><small>Hết hiệu lực lúc:</small><input type="datetime-local" id="reg-valid-to"></div>
             </div>
+            <small style="color:#666;">Để trống = không giới hạn.</small>
         </div>
-        
+
         <button id="btn-save" class="btn-success" onclick="saveNewPerson()">💾 Lưu Hồ Sơ</button>
-        <p id="reg-status" style="color: green; font-weight: bold; margin-top: 15px; font-size: 14px; text-align: center;"></p>
     </div>
 
     <!-- TAB 3: QR CÁ NHÂN -->
     <div id="my-qr" class="content">
         <h2>🪪 Mã QR Cá Nhân</h2>
         <div class="info-banner">
-            Nhập mã ID của bạn để hiển thị thẻ QR kèm thông tin, hạn sử dụng. Dùng để bảo vệ/đầu đọc đối chiếu.
+            Nhập mã ID của bạn để hiển thị thẻ QR kèm thông tin, hạn sử dụng.
         </div>
         <div class="manual-input">
             <input type="text" id="myIdInput" placeholder="Nhập mã ID của bạn..." onkeypress="if(event.key==='Enter') showMyQR()">
@@ -224,7 +356,7 @@
         <div id="my-qr-card"></div>
     </div>
 
-    <!-- TAB 4: DASHBOARD QUẢN TRỊ -->
+    <!-- TAB 4: DASHBOARD -->
     <div id="admin" class="content">
         <h2>📊 Bảng Điều Khiển Quản Lý</h2>
 
@@ -251,6 +383,14 @@
             </table>
         </div>
 
+        <h3 style="margin-top:25px;">⚠️ Chưa check-out</h3>
+        <div class="table-responsive">
+            <table id="warnTable">
+                <thead><tr><th>Mã ID</th><th>Họ Tên</th><th>Đơn Vị</th><th>Lần vào gần nhất</th><th>Lý do</th><th>Thao tác</th></tr></thead>
+                <tbody><tr><td colspan="6">Không có ai quên check-out ✅</td></tr></tbody>
+            </table>
+        </div>
+
         <h3 style="margin-top:25px;">📜 Lịch sử ra vào (hôm nay)</h3>
         <div class="table-responsive">
             <table id="historyTable">
@@ -259,18 +399,109 @@
             </table>
         </div>
 
+        <h3 style="margin-top:25px;">📅 Lịch sử theo ngày / tháng</h3>
+        <div class="filter-bar">
+            <div><label>Từ ngày</label><input type="date" id="range-from"></div>
+            <div><label>Đến ngày</label><input type="date" id="range-to"></div>
+            <button onclick="xemLichSuKhoang()">🔍 Xem</button>
+            <button class="btn-warning" onclick="chonThangNay()">Tháng này</button>
+            <button class="btn-success" onclick="xuatExcelKhoang()">📊 Xuất Excel</button>
+        </div>
+        <div id="range-summary" class="info-banner" style="display:none;"></div>
+        <div class="table-responsive">
+            <table id="rangeTable">
+                <thead><tr><th>Thời gian</th><th>Mã ID</th><th>Họ Tên</th><th>Hành động</th><th>Kết quả</th><th>Ghi chú</th></tr></thead>
+                <tbody><tr><td colspan="6">Chọn khoảng ngày rồi bấm "Xem"</td></tr></tbody>
+            </table>
+        </div>
+
         <h3 style="margin-top:25px;">🗂️ Dữ liệu Nhân sự</h3>
         <input type="text" id="searchInput" placeholder="🔍 Tìm Mã ID hoặc Tên..." onkeyup="filterTable()" style="padding: 10px; border-radius: 5px; border: 1px solid #ccc; width:100%; margin-bottom:10px;">
         <div class="table-responsive">
             <table id="dataTable">
-                <thead><tr><th>Mã ID</th><th>Họ Tên</th><th>Đơn Vị</th><th>Chứng Chỉ AT</th><th>Trạng Thái</th><th>Hạn Mã QR</th><th>Ảnh</th><th>Thao Tác</th></tr></thead>
+                <thead><tr>
+                    <th>Mã ID</th><th>Họ Tên</th><th>CCCD</th><th>Đơn Vị</th>
+                    <th>Số Điện Thoại</th><th>Chứng Chỉ AT</th><th>Trạng Thái</th>
+                    <th>Hạn Mã QR</th><th>Thao Tác</th>
+                </tr></thead>
                 <tbody></tbody>
             </table>
         </div>
-
-        <h3 style="margin-top:30px; text-align: center;">Mã QR Đã Cấp (Xem trước)</h3>
-        <div id="qrcode-container"></div>
     </div>
+</div>
+
+<!-- CỔNG CÔNG NHÂN -->
+<div id="worker-portal" class="worker-portal">
+  <div id="w-login" class="w-login-box">
+    <h2>👷 Cổng Công Nhân / Khách</h2>
+    <p>Nhập <b>Mã định danh</b> HOẶC <b>Số điện thoại</b> của bạn để xem thông tin cá nhân, thẻ QR và lịch sử ra vào.</p>
+    <input type="text" id="w-login-id" placeholder="VD: NV021 hoặc 0901234567" autocomplete="off"
+           onkeypress="if(event.key==='Enter') workerLogin()">
+    <button id="w-login-btn" class="btn-success" onclick="workerLogin()">🔓 Đăng nhập</button>
+    <div id="w-login-error" style="color:red;margin-top:10px;font-size:14px;"></div>
+  </div>
+
+  <div id="w-content" style="display:none;">
+    <div class="w-hero">
+      <h2 id="w-name">—</h2>
+      <div class="w-id">Mã ID: <strong id="w-id">—</strong> · <span id="w-unit">—</span></div>
+      <div id="w-status" class="w-status out">⏸ Đang ở ngoài</div>
+    </div>
+
+    <div id="w-alerts"></div>
+
+    <div class="w-grid">
+      <div class="w-stat">
+        <div class="w-num" id="w-stat-days">0</div>
+        <div class="w-label">Ngày công (30 ngày)</div>
+      </div>
+      <div class="w-stat">
+        <div class="w-num" id="w-stat-hours">0h</div>
+        <div class="w-label">Tổng giờ trong CT</div>
+      </div>
+      <div class="w-stat">
+        <div class="w-num" id="w-stat-turns">0</div>
+        <div class="w-label">Lượt ra vào</div>
+      </div>
+      <div class="w-stat">
+        <div class="w-num" id="w-stat-warn" style="color:#dc3545;">0</div>
+        <div class="w-label">Cảnh báo</div>
+      </div>
+    </div>
+
+    <div class="w-card">
+      <h3>🪪 Thẻ QR của tôi</h3>
+      <div class="w-qr-big">
+        <div class="qr-code" id="w-qr-canvas"></div>
+        <div class="qr-info">
+          <div class="name" id="w-qr-name">—</div>
+          <div class="meta" id="w-qr-meta">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="w-actions">
+      <button class="btn-success" onclick="wDownloadQR()">📥 Tải QR</button>
+      <button class="btn-share" onclick="wShareQR()">📤 Chia sẻ</button>
+      <button class="btn-warning" onclick="wRefresh()">🔄 Làm mới</button>
+      <button class="btn-logout" onclick="workerLogout()">🚪 Đăng xuất</button>
+    </div>
+
+    <div class="w-card">
+      <h3>📜 Lịch sử ra vào của tôi (50 lượt gần nhất)</h3>
+      <div id="w-history"><div style="text-align:center;color:#999;padding:20px;">Đang tải...</div></div>
+    </div>
+
+    <div class="w-card">
+      <h3>📞 Liên hệ khẩn cấp</h3>
+      <div class="w-actions">
+        <button class="btn-call" onclick="wCall('0900000000')">📞 Ban quản lý</button>
+        <button class="btn-call" onclick="wCall('115')">🚑 Y tế (115)</button>
+        <button class="btn-call" onclick="wCall('113')">🚓 Công an (113)</button>
+        <button class="btn-call" onclick="wCall('114')">🚒 Cứu hỏa (114)</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -278,12 +509,127 @@
     // CẤU HÌNH
     // ==========================================
     const API_URL = "https://script.google.com/macros/s/AKfycbwr5DKOTXkx4bpR3gTQMQssCfC3v9saU3PBizNYoNH_yo-yuE6Qf0ey1Zk_2t5oZB-d8Q/exec";
+    const GIO_CANH_BAO_RA = 19;
 
     let danhSachNhanSu = [];
     let stats = { total: 0, ok: 0, bad: 0, present: 0, vehicles: 0, visitors: 0 };
     let currentRole = 'guard';
     let presenceList = [];
     let historyList = [];
+    let currentPin = "";
+    let quenList = [];
+    let rangeData = [];
+    let rangeKey = "";
+
+    // ==========================================
+    // BẢO MẬT BẢO VỆ
+    // ==========================================
+    const GUARD_SESSION_KEY = 'guard_pin';
+    const GUARD_SESSION_TIME = 'guard_time';
+    const GUARD_TIMEOUT_MS = 30 * 60 * 1000;
+
+    let guardPin = sessionStorage.getItem(GUARD_SESSION_KEY) || '';
+    let guardLastActivity = Number(sessionStorage.getItem(GUARD_SESSION_TIME) || 0);
+    let guardTimerInterval = null;
+
+    function guardSessionConHan() {
+        if (!guardPin) return false;
+        if (Date.now() - guardLastActivity > GUARD_TIMEOUT_MS) {
+            guardLogout('Phiên đã hết hạn sau 30 phút. Vui lòng đăng nhập lại.');
+            return false;
+        }
+        return true;
+    }
+
+    function guardCapNhatHoatDong() {
+        if (!guardPin) return;
+        guardLastActivity = Date.now();
+        sessionStorage.setItem(GUARD_SESSION_TIME, String(guardLastActivity));
+    }
+
+    let guardLoginPending = false;
+    async function guardLogin(activate = true) {
+        if (guardLoginPending) return false;
+        const password = prompt("Vui lòng nhập Mã PIN để truy cập Lực lượng Bảo vệ:");
+        if (password === null) return false;
+        const pin = password.trim();
+        if (pin.length < 4) { alert('Mã PIN phải có ít nhất 4 ký tự'); return false; }
+        guardLoginPending = true;
+        try {
+            showToast('Đang kiểm tra mã PIN...');
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'login_guard', pin: pin }),
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+            });
+            const r = await res.json();
+            if (r.status !== 'success') {
+                alert(r.message || 'Mã PIN không đúng! Truy cập bị từ chối.');
+                return false;
+            }
+            guardPin = pin;
+            guardCapNhatHoatDong();
+            sessionStorage.setItem(GUARD_SESSION_KEY, pin);
+            capNhatGuardBar();
+            startGuardTimer();
+            showToast('✅ Đăng nhập bảo vệ thành công');
+            if (activate && currentRole === 'guard') switchTab('scan-qr');
+            return true;
+        } catch (e) {
+            alert('Không kiểm tra được mã PIN (lỗi kết nối). Vui lòng thử lại.');
+            return false;
+        } finally {
+            guardLoginPending = false;
+        }
+    }
+
+    function guardLogout(msg) {
+        guardPin = '';
+        guardLastActivity = 0;
+        sessionStorage.removeItem(GUARD_SESSION_KEY);
+        sessionStorage.removeItem(GUARD_SESSION_TIME);
+        if (guardTimerInterval) { clearInterval(guardTimerInterval); guardTimerInterval = null; }
+        capNhatGuardBar();
+        stopScanner();
+        if (msg) showToast(msg, 4000);
+    }
+
+    function moGuardLogin() {
+        return guardLogin();
+    }
+
+    function dongGuardLogin() {
+        document.getElementById('guard-login-overlay').style.display = 'none';
+        document.getElementById('guard-login-err').textContent = '';
+    }
+
+    function capNhatGuardBar() {
+        const scanTab = document.getElementById('scan-qr');
+        if (!scanTab) return;
+        let bar = document.getElementById('guard-session-bar');
+        if (!guardPin) {
+            if (bar) bar.remove();
+            return;
+        }
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'guard-session-bar';
+            bar.className = 'guard-session-bar';
+            scanTab.insertBefore(bar, scanTab.firstChild);
+        }
+        const conLai = Math.max(0, Math.ceil((GUARD_TIMEOUT_MS - (Date.now() - guardLastActivity)) / 60000));
+        bar.innerHTML = `<span>🔒 Phiên bảo vệ còn <strong>${conLai} phút</strong></span>
+                         <button onclick="guardLogout('Đã đăng xuất')">🚪 Đăng xuất</button>`;
+    }
+
+    function startGuardTimer() {
+        if (guardTimerInterval) clearInterval(guardTimerInterval);
+        guardTimerInterval = setInterval(() => {
+            if (!guardPin) return;
+            if (!guardSessionConHan()) return;
+            capNhatGuardBar();
+        }, 30000);
+    }
 
     // ==========================================
     // TIỆN ÍCH
@@ -295,40 +641,98 @@
         setTimeout(() => t.classList.remove('show'), duration);
     }
 
-    function setRole(role, btn) {
+    async function stopScanner() {
+        try {
+            if (html5QrCode && html5QrCode.isScanning) {
+                await html5QrCode.stop();
+                isScanning = false;
+            }
+        } catch (e) {
+            console.warn('Dừng camera:', e);
+        }
+    }
+
+    async function setRole(role, btn) {
+        if (role === 'guard' && !guardSessionConHan()) {
+            if (!(await guardLogin(false))) return;
+        }
+        if (role === 'admin') {
+            const password = prompt("Vui lòng nhập Mã PIN để truy cập Ban Quản Lý:");
+            if (password === null) return;
+            try {
+                showToast('Đang kiểm tra mã PIN...');
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'login', pin: password }),
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+                });
+                const r = await res.json();
+                if (r.status !== 'success') { alert("❌ Mã PIN không đúng! Truy cập bị từ chối."); return; }
+            } catch (e) {
+                alert("Không kiểm tra được mã PIN (lỗi kết nối). Vui lòng thử lại.");
+                return;
+            }
+            currentPin = password;
+        } else {
+            currentPin = "";
+        }
+
         currentRole = role;
         document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+
+        const scanTab = document.querySelector('.tab[onclick="switchTab(\'scan-qr\')"]');
         const adminTab = document.querySelector('.tab[onclick="switchTab(\'admin\')"]');
         const regTab = document.querySelector('.tab[onclick="switchTab(\'register\')"]');
+        const workerPortal = document.getElementById('worker-portal');
+        const mainTabs = document.querySelector('.tabs');
+        const mainContents = ['scan-qr', 'register', 'my-qr', 'admin'];
+
         if (role === 'worker') {
+            await stopScanner();
+            scanTab.style.display = 'none';
+
+            mainTabs.style.display = 'none';
+            mainContents.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('active');
+            });
+            workerPortal.classList.add('active');
+
+            const saved = localStorage.getItem('worker_maID');
+            if (saved) {
+                document.getElementById('w-login-id').value = saved;
+                workerLogin(saved);
+            }
+        } else if (role === 'guard') {
+            workerPortal.classList.remove('active');
+            mainTabs.style.display = 'flex';
+
+            scanTab.style.display = '';
             adminTab.style.display = 'none';
             regTab.style.display = 'none';
+
+            if (!guardSessionConHan()) {
+                document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+                document.getElementById('scan-qr').classList.add('active');
+                moGuardLogin();
+                showToast('Vui lòng đăng nhập bảo vệ để quét QR', 3000);
+            } else {
+                switchTab('scan-qr');
+            }
         } else {
+            workerPortal.classList.remove('active');
+            mainTabs.style.display = 'flex';
+
+            scanTab.style.display = 'none';
             adminTab.style.display = '';
             regTab.style.display = '';
+
+            await stopScanner();
+            switchTab('admin');
         }
-        showToast('Đã chuyển vai trò: ' + (role === 'guard' ? 'Bảo vệ' : role === 'admin' ? 'Quản trị' : 'Người ra vào'));
-    }
 
-    function switchTab(tabId) {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
-        const tabEl = document.querySelector(`.tab[onclick="switchTab('${tabId}')"]`);
-        if (tabEl) tabEl.classList.add('active');
-        document.getElementById(tabId).classList.add('active');
-        if (tabId === 'admin') loadData();
-    }
-
-    function updateStats(isSuccess) {
-        stats.total++;
-        if (isSuccess) stats.ok++; else stats.bad++;
-        document.getElementById('stat-total').innerText = stats.total;
-        document.getElementById('stat-ok').innerText = stats.ok;
-        document.getElementById('stat-bad').innerText = stats.bad;
-        document.getElementById('stat-present').innerText = presenceList.length;
-        document.getElementById('stat-vehicles').innerText = presenceList.filter(p => p.loai === 'vehicle').length;
-        document.getElementById('stat-visitors').innerText = presenceList.filter(p => p.loai === 'visitor').length;
+        showToast('Đã chuyển vai trò: ' + (role === 'guard' ? 'Bảo vệ' : role === 'admin' ? 'Quản lý' : 'Công nhân'));
     }
 
     function playBeep(isSuccess) {
@@ -344,28 +748,78 @@
     }
 
     async function sendDataToSheet(maID, hoTen, ketQua, ghiChu, hanhDong = '') {
+        if (!guardPin) {
+            showToast('Phiên đã hết hạn. Vui lòng đăng nhập lại.', 3000);
+            guardLogout('Phiên đã hết hạn');
+            return false;
+        }
         try {
-            await fetch(API_URL, {
+            const res = await fetch(API_URL, {
                 method: 'POST',
-                body: JSON.stringify({ action: "scan", maID, hoTen, ketQua, ghiChu, hanhDong })
+                body: JSON.stringify({
+                    action: "scan", pin: guardPin,
+                    maID, hoTen, ketQua, ghiChu, hanhDong
+                })
             });
-        } catch (error) { console.error("Lỗi gửi dữ liệu:", error); }
+            const r = await res.json();
+            if (r.status !== 'success') {
+                if (r.needRelogin) {
+                    showToast(r.message || 'Phiên hết hạn', 4000);
+                    guardLogout(r.message);
+                } else {
+                    showToast('Lỗi: ' + (r.message || 'Không xác định'), 3000);
+                }
+                return false;
+            }
+            guardCapNhatHoatDong();
+            capNhatGuardBar();
+            setTimeout(syncPresence, 800);
+            return true;
+        } catch (error) {
+            console.error("Lỗi gửi dữ liệu:", error);
+            showToast('Lỗi kết nối', 3000);
+            return false;
+        }
+    }
+
+    function parseNgay(v) {
+        if (v === null || v === undefined || String(v).trim() === '') return null;
+        let d = (v instanceof Date) ? v : new Date(v);
+        if (isNaN(d.getTime())) {
+            const sv = String(v);
+            const m2 = sv.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+            const m1 = sv.match(/(\d{4}-\d{2}-\d{2})/);
+            if (m2) d = new Date(+m2[3], +m2[2] - 1, +m2[1], +(m2[4] || 0), +(m2[5] || 0));
+            else if (m1) d = new Date(m1[1] + 'T00:00:00');
+        }
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function ketThucHieuLuc(v) {
+        const d = parseNgay(v);
+        if (!d) return null;
+        if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) {
+            const e = new Date(d); e.setHours(23, 59, 59, 999); return e;
+        }
+        return d;
     }
 
     function checkExpiry(hanMaQR) {
-        if (!hanMaQR || String(hanMaQR).trim() === "") return false;
-        let expireDate;
-        if (typeof hanMaQR === 'object' && hanMaQR instanceof Date) expireDate = hanMaQR;
-        else {
-            expireDate = new Date(hanMaQR);
-            if (isNaN(expireDate.getTime())) {
-                const match = String(hanMaQR).match(/(\d{4}-\d{2}-\d{2})/);
-                if (match) expireDate = new Date(match[1]);
-            }
-        }
-        if (isNaN(expireDate.getTime())) return false;
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        return expireDate < today;
+        const e = ketThucHieuLuc(hanMaQR);
+        return e ? e < new Date() : false;
+    }
+
+    function chuaToiHan(tuGio) {
+        const d = parseNgay(tuGio);
+        return d ? d > new Date() : false;
+    }
+
+    function dinhDangThoiDiem(v) {
+        if (v === null || v === undefined || String(v).trim() === '') return '';
+        const d = parseNgay(v);
+        if (!d) return String(v);
+        const coGio = !(d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0);
+        return coGio ? d.toLocaleString('vi-VN') : d.toLocaleDateString('vi-VN');
     }
 
     function determineAction(maID) {
@@ -381,7 +835,6 @@
         } else if (hanhDong === 'out') {
             presenceList = presenceList.filter(p => p.maID !== maID);
         }
-        updateStats(true);
         renderPresenceTable();
     }
 
@@ -394,10 +847,259 @@
         renderHistoryTable();
     }
 
+    function layHanhDong(h) {
+        const a = String(h.hanhDong || '').trim().toLowerCase();
+        if (a === 'in' || a === 'out') return a;
+        const k = String(h.ketQua || '').toUpperCase();
+        if (k.includes('CHO RA')) return 'out';
+        if (k.includes('CHO VÀO')) return 'in';
+        return '';
+    }
+
+    function capNhatSoLieu() {
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        const ok = historyList.filter(h => h.ketQua === 'Hợp lệ').length;
+        const bad = historyList.filter(h => String(h.ketQua).includes('Cảnh báo')).length;
+        stats.total = historyList.length; stats.ok = ok; stats.bad = bad;
+        set('stat-total', historyList.length);
+        set('stat-ok', ok);
+        set('stat-bad', bad);
+        const xe = presenceList.filter(p => p.loai === 'vehicle').length;
+        const khach = presenceList.filter(p => p.loai === 'visitor').length;
+        set('stat-present', presenceList.length);
+        set('stat-vehicles', xe);
+        set('stat-visitors', khach);
+        set('dash-present', presenceList.length);
+        set('dash-vehicles', xe);
+        const laXacNhanRa = h => String(h.ghiChu || '').startsWith('Quản lý xác nhận');
+        set('dash-in', historyList.filter(h => h.hanhDong === 'in' && h.ketQua === 'Hợp lệ').length);
+        set('dash-out', historyList.filter(h => h.hanhDong === 'out' && h.ketQua === 'Hợp lệ' && !laXacNhanRa(h)).length);
+        set('dash-alerts', bad);
+        renderCanhBao();
+    }
+
+    let dangDongBo = false;
+    async function syncPresence() {
+        if (dangDongBo) return;
+        dangDongBo = true;
+        try {
+            const res = await fetch(API_URL + '?action=history&t=' + Date.now());
+            const data = await res.json();
+            if (!data || !Array.isArray(data.history)) return;
+
+            const logs = data.history.filter(h => h.homNay).map(chuanHoaLog);
+
+            const map = new Map();
+            logs.forEach(h => {
+                if (h.ketQua !== 'Hợp lệ') return;
+                if (h.hanhDong === 'in') {
+                    const ns = danhSachNhanSu.find(r => String(r[0]).trim() === h.maID);
+                    map.set(h.maID, {
+                        maID: h.maID,
+                        hoTen: ns ? ns[1] : h.hoTen,
+                        donVi: ns ? ns[2] : '',
+                        loai: ns ? (ns[7] || 'worker') : 'worker',
+                        gioVao: String(h.thoiGian || '').split(' ')[0],
+                        hanMaQR: ns ? ns[6] : ''
+                    });
+                } else if (h.hanhDong === 'out') {
+                    map.delete(h.maID);
+                }
+            });
+
+            quenList = Array.isArray(data.quenCheckout) ? data.quenCheckout : [];
+            presenceList = Array.from(map.values());
+            historyList = logs.slice().reverse().slice(0, 100);
+            renderPresenceTable();
+            renderHistoryTable();
+            capNhatSoLieu();
+        } catch (e) {
+            console.error('Lỗi đồng bộ:', e);
+        } finally {
+            dangDongBo = false;
+        }
+    }
+
+    function esc(s) {
+        return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function chuanHoaLog(h) {
+        const ketQuaGoc = String(h.ketQua || '');
+        return {
+            thoiGian: h.thoiGian,
+            ts: Number(h.ts) || 0,
+            maID: String(h.maID || ''),
+            hoTen: h.hoTen || '',
+            hanhDong: layHanhDong(h),
+            ketQua: ketQuaGoc.startsWith('Hợp lệ') ? 'Hợp lệ' : ketQuaGoc,
+            ghiChu: h.ghiChu || ''
+        };
+    }
+
+    function nhanHanhDong(a) { return a === 'in' ? 'Vào' : (a === 'out' ? 'Ra' : '—'); }
+
+    function tenDonVi(maID) {
+        const ns = danhSachNhanSu.find(r => String(r[0]).trim() === String(maID).trim());
+        return ns ? ns[2] : '';
+    }
+
+    function layDanhSachCanhBao() {
+        const ds = quenList.map(x => ({
+            maID: x.maID, hoTen: x.hoTen, donVi: tenDonVi(x.maID),
+            thoiGian: x.thoiGian, lyDo: 'Quên check-out từ ngày ' + x.ngay
+        }));
+        if (new Date().getHours() >= GIO_CANH_BAO_RA) {
+            presenceList.forEach(p => ds.push({
+                maID: p.maID, hoTen: p.hoTen, donVi: p.donVi,
+                thoiGian: p.gioVao, lyDo: 'Quá ' + GIO_CANH_BAO_RA + ':00 vẫn chưa check-out'
+            }));
+        }
+        return ds;
+    }
+
+    function renderCanhBao() {
+        const ds = layDanhSachCanhBao();
+        const banner = document.getElementById('warn-checkout');
+        if (banner) {
+            if (ds.length === 0) {
+                banner.style.display = 'none';
+            } else {
+                const ten = ds.slice(0, 5).map(x => esc(x.hoTen) + ' (' + esc(x.maID) + ')').join(', ');
+                banner.style.display = 'block';
+                banner.innerHTML = '⚠️ <strong>' + ds.length + ' người chưa check-out:</strong> ' + ten + (ds.length > 5 ? '…' : '');
+            }
+        }
+        const tbody = document.querySelector('#warnTable tbody');
+        if (tbody) {
+            tbody.innerHTML = ds.length === 0 ? '<tr><td colspan="6">Không có ai quên check-out ✅</td></tr>' :
+                ds.map(x => `<tr><td>${esc(x.maID)}</td><td>${esc(x.hoTen)}</td><td>${esc(x.donVi)}</td><td>${esc(x.thoiGian)}</td><td class="status-warn">${esc(x.lyDo)}</td><td><button class="btn-download" onclick="xacNhanRa('${esc(x.maID)}')">Xác nhận đã ra</button></td></tr>`).join('');
+        }
+    }
+
+    async function xacNhanRa(maID) {
+        if (currentRole !== 'admin' || !currentPin) { alert('Chỉ Ban Quản lý mới được xác nhận.'); return; }
+        const ns = danhSachNhanSu.find(r => String(r[0]).trim() === String(maID).trim());
+        const hoTen = ns ? ns[1] : '';
+        if (!confirm('Xác nhận ' + (hoTen || maID) + ' đã rời công trường?')) return;
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'force_out', pin: currentPin, maID, hoTen }),
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+            });
+            const r = await res.json();
+            if (r.status !== 'success') { alert('Lỗi: ' + (r.message || 'Không xác định')); return; }
+            showToast('Đã xác nhận ra');
+            await syncPresence();
+        } catch (e) { alert('Lỗi kết nối: ' + e.message); }
+    }
+
+    function homNayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function chonThangNay() {
+        const d = new Date();
+        document.getElementById('range-from').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+        document.getElementById('range-to').value = homNayISO();
+        xemLichSuKhoang();
+    }
+
+    async function xemLichSuKhoang() {
+        if (currentRole !== 'admin' || !currentPin) { alert('Vui lòng đăng nhập vai trò Ban Quản lý.'); return false; }
+        const from = document.getElementById('range-from').value;
+        const to = document.getElementById('range-to').value;
+        if (!from || !to) { showToast('Vui lòng chọn Từ ngày và Đến ngày'); return false; }
+        if (from > to) { showToast('Từ ngày phải trước hoặc bằng Đến ngày'); return false; }
+
+        const tbody = document.querySelector('#rangeTable tbody');
+        tbody.innerHTML = '<tr><td colspan="6">Đang tải...</td></tr>';
+        try {
+            const url = API_URL + '?action=history&from=' + from + '&to=' + to + '&pin=' + encodeURIComponent(currentPin) + '&t=' + Date.now();
+            const res = await fetch(url);
+            const data = await res.json();
+            if (!data || data.status === 'error' || !Array.isArray(data.history)) {
+                tbody.innerHTML = '<tr><td colspan="6" style="color:red;">' + esc((data && data.message) || 'Máy chủ chưa hỗ trợ.') + '</td></tr>';
+                return false;
+            }
+            rangeData = data.history.map(chuanHoaLog);
+            rangeKey = from + '|' + to;
+            renderRange();
+            return true;
+        } catch (e) {
+            tbody.innerHTML = '<tr><td colspan="6" style="color:red;">Lỗi kết nối.</td></tr>';
+            return false;
+        }
+    }
+
+    function renderRange() {
+        const tbody = document.querySelector('#rangeTable tbody');
+        const sum = document.getElementById('range-summary');
+        if (rangeData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6">Không có dữ liệu trong khoảng này</td></tr>';
+            sum.style.display = 'none';
+            return;
+        }
+        const ok = rangeData.filter(h => h.ketQua === 'Hợp lệ').length;
+        const bad = rangeData.filter(h => String(h.ketQua).includes('Cảnh báo')).length;
+        const nguoi = new Set(rangeData.map(h => h.maID)).size;
+        sum.style.display = 'block';
+        sum.innerHTML = '<strong>' + rangeData.length + '</strong> lượt quét · Hợp lệ: <strong>' + ok + '</strong> · Cảnh báo: <strong>' + bad + '</strong> · Số người: <strong>' + nguoi + '</strong>';
+        const moiNhat = rangeData.slice().reverse();
+        tbody.innerHTML = moiNhat.slice(0, 1000).map(h =>
+            `<tr><td>${esc(h.thoiGian)}</td><td>${esc(h.maID)}</td><td>${esc(h.hoTen)}</td><td>${nhanHanhDong(h.hanhDong)}</td><td class="${String(h.ketQua).includes('Cảnh báo') ? 'status-bad' : 'status-ok'}">${esc(h.ketQua)}</td><td>${esc(h.ghiChu)}</td></tr>`
+        ).join('') + (moiNhat.length > 1000 ? '<tr><td colspan="6">… còn ' + (moiNhat.length - 1000) + ' dòng</td></tr>' : '');
+    }
+
+    function tinhTongHop(logs) {
+        const byId = new Map();
+        logs.forEach(h => {
+            if (!byId.has(h.maID)) byId.set(h.maID, { maID: h.maID, hoTen: h.hoTen, vao: 0, ra: 0, canhBao: 0, ms: 0, lastIn: null });
+            const r = byId.get(h.maID);
+            if (h.ketQua !== 'Hợp lệ') { if (String(h.ketQua).includes('Cảnh báo')) r.canhBao++; return; }
+            if (h.hanhDong === 'in') { r.vao++; r.lastIn = h.ts; }
+            else if (h.hanhDong === 'out') {
+                r.ra++;
+                if (r.lastIn !== null) { r.ms += h.ts - r.lastIn; r.lastIn = null; }
+            }
+        });
+        return Array.from(byId.values());
+    }
+
+    async function xuatExcelKhoang() {
+        if (typeof XLSX === 'undefined') { alert('Không tải được thư viện Excel.'); return; }
+        if (currentRole !== 'admin' || !currentPin) { alert('Vui lòng đăng nhập vai trò Ban Quản lý.'); return; }
+        const from = document.getElementById('range-from').value;
+        const to = document.getElementById('range-to').value;
+        if (rangeKey !== from + '|' + to) {
+            const ok = await xemLichSuKhoang();
+            if (!ok) return;
+        }
+        if (rangeData.length === 0) { showToast('Không có dữ liệu để xuất'); return; }
+
+        const lichSu = [['Thời gian', 'Mã ID', 'Họ tên', 'Đơn vị', 'Hành động', 'Kết quả', 'Ghi chú']];
+        rangeData.forEach(h => lichSu.push([h.thoiGian, h.maID, h.hoTen, tenDonVi(h.maID), nhanHanhDong(h.hanhDong), h.ketQua, h.ghiChu]));
+
+        const tongHop = [['Mã ID', 'Họ tên', 'Đơn vị', 'Số lượt vào', 'Số lượt ra', 'Số cảnh báo', 'Tổng giờ trong công trường', 'Lượt vào cuối chưa có ra']];
+        tinhTongHop(rangeData).forEach(r => tongHop.push([r.maID, r.hoTen, tenDonVi(r.maID), r.vao, r.ra, r.canhBao, Math.round(r.ms / 36000) / 100, r.lastIn !== null ? 'Có' : '']));
+
+        const wb = XLSX.utils.book_new();
+        const ws1 = XLSX.utils.aoa_to_sheet(lichSu);
+        ws1['!cols'] = [{ wch: 20 }, { wch: 12 }, { wch: 24 }, { wch: 22 }, { wch: 10 }, { wch: 18 }, { wch: 36 }];
+        const ws2 = XLSX.utils.aoa_to_sheet(tongHop);
+        ws2['!cols'] = [{ wch: 12 }, { wch: 24 }, { wch: 22 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 26 }, { wch: 24 }];
+        XLSX.utils.book_append_sheet(wb, ws1, 'Lịch sử');
+        XLSX.utils.book_append_sheet(wb, ws2, 'Tổng hợp theo người');
+        XLSX.writeFile(wb, 'lich_su_' + from + '_den_' + to + '.xlsx');
+    }
+
     // ==========================================
-    // QUÉT QR & CHECK-IN/OUT
+    // QUÉT QR
     // ==========================================
     const html5QrCode = new Html5Qrcode("reader");
+    let isScanning = false;
 
     function processQRCode(decodedText) {
         const resultDiv = document.getElementById('result-qr');
@@ -410,27 +1112,46 @@
             resultDiv.innerHTML = `❌ MÃ KHÔNG HỢP LỆ!<br>Mã: ${decodedText}`;
             sendDataToSheet(decodedText, "Không xác định", "Cảnh báo - Chặn", "Mã giả", "in");
             addHistory(decodedText, "Không xác định", "in", "Cảnh báo - Chặn", "Mã giả");
-            updateStats(false); playBeep(false);
+            playBeep(false);
             if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
         } else {
             const hoTen = nhanSu[1], donVi = nhanSu[2], chungChi = nhanSu[3], trangThai = nhanSu[4];
+            const soDienThoai = nhanSu[5] || '';
             const hanMaQR = nhanSu[6];
             const loai = nhanSu[7] || 'worker';
+            const tuGio = nhanSu[10];
 
             const isExpired = checkExpiry(hanMaQR);
+            const chuaHieuLuc = chuaToiHan(tuGio);
             const hanhDong = determineAction(decodedText);
             const actionLabel = hanhDong === 'in' ? 'VÀO' : 'RA';
+            const dieuKienVaoOK = chungChi === "Có" && trangThai === "Đang làm";
 
-            if (isExpired) {
+            if (hanhDong === 'out') {
+                const ghiChuRa = isExpired ? "Ra sau khi mã hết hạn" : (dieuKienVaoOK ? "" : "Ra khi đã mất điều kiện vào");
+                resultDiv.className = 'result-box success';
+                resultDiv.innerHTML = `✅ HỢP LỆ - RA<br>Họ tên: ${hoTen}` + (soDienThoai ? `<br>SĐT: ${soDienThoai}` : '') + (ghiChuRa ? `<br><small>${ghiChuRa}</small>` : '');
+                sendDataToSheet(decodedText, hoTen, "Hợp lệ - Cho RA", ghiChuRa, hanhDong);
+                addHistory(decodedText, hoTen, hanhDong, "Hợp lệ", ghiChuRa);
+                updatePresence(decodedText, hoTen, donVi, loai, hanhDong, hanMaQR);
+                playBeep(true);
+            } else if (isExpired) {
                 resultDiv.className = 'result-box danger';
-                resultDiv.innerHTML = `⛔ MÃ ĐÃ HẾT HẠN!<br>Họ tên: ${hoTen}<br>Hạn: ${hanMaQR}`;
+                resultDiv.innerHTML = `⛔ MÃ ĐÃ HẾT HẠN!<br>Họ tên: ${hoTen}<br>Hạn: ${dinhDangThoiDiem(hanMaQR)}`;
                 sendDataToSheet(decodedText, hoTen, "Cảnh báo - Chặn", "Mã QR hết hạn", hanhDong);
                 addHistory(decodedText, hoTen, hanhDong, "Cảnh báo - Chặn", "Mã QR hết hạn");
-                updateStats(false); playBeep(false);
+                playBeep(false);
                 if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-            } else if (chungChi === "Có" && trangThai === "Đang làm") {
+            } else if (chuaHieuLuc) {
+                resultDiv.className = 'result-box danger';
+                resultDiv.innerHTML = `⏳ CHƯA TỚI GIỜ HIỆU LỰC!<br>Họ tên: ${hoTen}<br>Hiệu lực từ: ${dinhDangThoiDiem(tuGio)}`;
+                sendDataToSheet(decodedText, hoTen, "Cảnh báo - Chặn", "Mã QR chưa tới giờ hiệu lực", hanhDong);
+                addHistory(decodedText, hoTen, hanhDong, "Cảnh báo - Chặn", "Mã QR chưa tới giờ hiệu lực");
+                playBeep(false);
+                if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+            } else if (dieuKienVaoOK) {
                 resultDiv.className = 'result-box success';
-                resultDiv.innerHTML = `✅ HỢP LỆ - ${actionLabel}<br>Họ tên: ${hoTen}`;
+                resultDiv.innerHTML = `✅ HỢP LỆ - ${actionLabel}<br>Họ tên: ${hoTen}` + (soDienThoai ? `<br>SĐT: ${soDienThoai}` : '');
                 sendDataToSheet(decodedText, hoTen, "Hợp lệ - Cho " + actionLabel, "", hanhDong);
                 addHistory(decodedText, hoTen, hanhDong, "Hợp lệ", "");
                 updatePresence(decodedText, hoTen, donVi, loai, hanhDong, hanMaQR);
@@ -440,37 +1161,101 @@
                 resultDiv.innerHTML = `⛔ CẢNH BÁO - CHẶN!<br>Họ tên: ${hoTen}<br>Lý do: Thiếu chứng chỉ AT / Đã nghỉ`;
                 sendDataToSheet(decodedText, hoTen, "Cảnh báo - Chặn", "Vi phạm an toàn", hanhDong);
                 addHistory(decodedText, hoTen, hanhDong, "Cảnh báo - Chặn", "Vi phạm an toàn");
-                updateStats(false); playBeep(false);
+                playBeep(false);
                 if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
             }
         }
         setTimeout(() => { resultDiv.style.display = 'none'; }, 3000);
     }
 
-    function onScanSuccess(decodedText) {
-        html5QrCode.pause(true);
+    async function onScanSuccess(decodedText) {
+        if (!isScanning) return;
+        isScanning = false;
+        try { html5QrCode.pause(true); } catch(e) {}
+        await syncPresence();
         processQRCode(decodedText);
-        setTimeout(() => { html5QrCode.resume(); }, 3000);
+        setTimeout(() => {
+            try {
+                html5QrCode.resume();
+                isScanning = true;
+            } catch(e) {
+                startScanner();
+            }
+        }, 3000);
     }
 
-    // Khởi động camera sau khi load trang
-    window.addEventListener('load', () => {
-        html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, onScanSuccess)
-            .catch(err => {
-                console.error("Lỗi camera QR:", err);
-                showToast("Không thể mở Camera. Vui lòng dùng nhập mã thủ công!", 4000);
-            });
-    });
+    function startScanner() {
+        html5QrCode.start(
+            { facingMode: "environment" },
+            {
+                fps: 10,
+                qrbox: function(viewfinderWidth, viewfinderHeight) {
+                    let minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                    return { width: Math.floor(minEdge * 0.7), height: Math.floor(minEdge * 0.7) };
+                },
+                experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+            },
+            onScanSuccess
+        ).then(() => {
+            isScanning = true;
+        }).catch(err => {
+            console.error("Lỗi camera QR:", err);
+            showToast("Không thể mở Camera. Vui lòng kiểm tra quyền truy cập!", 4000);
+        });
+    }
 
-    function manualCheckIn() {
+    function restartScanner() {
+        try {
+            if (html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => startScanner());
+            } else {
+                startScanner();
+            }
+        } catch(e) {
+            startScanner();
+        }
+    }
+
+    function switchTab(tabId) {
+        if (tabId === 'scan-qr' && currentRole !== 'guard') {
+            showToast('Chỉ Lực lượng Bảo vệ mới được quét QR');
+            return;
+        }
+
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        const tabEl = document.querySelector(`.tab[onclick="switchTab('${tabId}')"]`);
+        if (tabEl) tabEl.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+
+        if (tabId === 'admin') loadData();
+
+        if (tabId === 'scan-qr') {
+            if (currentRole === 'guard') {
+                if (!guardSessionConHan()) {
+                    moGuardLogin();
+                    return;
+                }
+                init();
+                restartScanner();
+                capNhatGuardBar();
+            }
+        } else {
+            stopScanner();
+        }
+    }
+
+    async function manualCheckIn() {
+        if (!guardSessionConHan()) { moGuardLogin(); return; }
         const code = document.getElementById('manualCode').value.trim();
         if (!code) { showToast('Vui lòng nhập mã!'); return; }
-        processQRCode(code);
         document.getElementById('manualCode').value = '';
+        await syncPresence();
+        processQRCode(code);
     }
 
     // ==========================================
-    // ĐĂNG KÝ MỚI
+    // ĐĂNG KÝ
     // ==========================================
     function toggleRegFields() {
         const type = document.getElementById('reg-type').value;
@@ -478,9 +1263,15 @@
     }
 
     async function saveNewPerson() {
+        if (currentRole !== 'admin') {
+            alert("Bạn không có quyền đăng ký! Vui lòng chọn vai trò Ban Quản lý.");
+            return;
+        }
+
         const maID = document.getElementById('reg-id').value.trim();
         const hoTen = document.getElementById('reg-name').value.trim();
         const cccd = document.getElementById('reg-cccd').value.trim();
+        const soDienThoai = document.getElementById('reg-phone').value.trim();
         const donVi = document.getElementById('reg-unit').value.trim();
         const purpose = document.getElementById('reg-purpose').value.trim();
         const chungChi = document.getElementById('reg-cert').value;
@@ -493,6 +1284,14 @@
             alert("Vui lòng nhập đầy đủ Mã ID, Họ Tên và Đơn Vị!");
             return;
         }
+        if (soDienThoai && !/^[0-9+\-\s]{8,15}$/.test(soDienThoai)) {
+            alert("Số điện thoại không hợp lệ!");
+            return;
+        }
+        if (validFrom && validTo && validTo <= validFrom) {
+            alert("Thời điểm hết hiệu lực phải sau thời điểm bắt đầu hiệu lực!");
+            return;
+        }
 
         const btnSave = document.getElementById('btn-save');
         const originalText = btnSave.innerText;
@@ -501,21 +1300,22 @@
 
         const payload = {
             action: "register",
+            pin: currentPin,
             maID, hoTen, cccd, donVi, chungChi,
+            soDienThoai,
             loai: type,
             bienSo: plate,
             mucDich: purpose,
-            validFrom, validTo,
-            image: "" 
+            validFrom, validTo
         };
 
         try {
-            const response = await fetch(API_URL, { 
-                method: 'POST', 
+            const response = await fetch(API_URL, {
+                method: 'POST',
                 body: JSON.stringify(payload),
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' }
             });
-            
+
             const textData = await response.text();
             let result;
             try {
@@ -525,30 +1325,30 @@
             }
 
             if (result.status === "success") {
-                alert("Đăng ký thành công! Hệ thống đã cấp mã QR.");
+                showToast("Đăng ký thành công! Đang tạo mã QR...", 3000);
+                downloadQR(maID, hoTen);
+
                 document.getElementById('reg-id').value = '';
                 document.getElementById('reg-name').value = '';
                 document.getElementById('reg-cccd').value = '';
+                document.getElementById('reg-phone').value = '';
                 document.getElementById('reg-unit').value = '';
                 document.getElementById('reg-purpose').value = '';
                 document.getElementById('reg-plate').value = '';
-                document.getElementById('reg-status').innerText = "";
+
                 await init();
-            } else { 
-                alert("Lỗi: " + (result.message || "Không xác định")); 
+            } else {
+                alert("Lỗi: " + (result.message || "Không xác định"));
             }
-        } catch (error) { 
+        } catch (error) {
             console.error(error);
-            alert("Lỗi kết nối: " + error.message); 
+            alert("Lỗi kết nối: " + error.message);
         } finally {
             btnSave.innerText = originalText;
             btnSave.disabled = false;
         }
     }
 
-    // ==========================================
-    // QR CÁ NHÂN
-    // ==========================================
     function showMyQR() {
         const maID = document.getElementById('myIdInput').value.trim();
         if (!maID) { showToast('Vui lòng nhập mã ID!'); return; }
@@ -556,35 +1356,28 @@
         if (!nhanSu) { showToast('Không tìm thấy mã ID!'); return; }
 
         const hoTen = nhanSu[1], donVi = nhanSu[2], chungChi = nhanSu[3];
-        const hanMaQR = nhanSu[6] || 'Không có';
-        let linkAnh = null;
-        for (let j = 0; j < nhanSu.length; j++) {
-            if (typeof nhanSu[j] === 'string' && nhanSu[j].startsWith('http')) { linkAnh = nhanSu[j]; break; }
-        }
+        const soDienThoai = nhanSu[5] || '';
+        const hanMaQR = nhanSu[6] ? dinhDangThoiDiem(nhanSu[6]) : 'Không có';
 
         const card = document.getElementById('my-qr-card');
         card.innerHTML = `
             <div class="qr-card">
-                ${linkAnh ? `<img src="${linkAnh}" alt="Ảnh">` : `<div style="width:100px;height:100px;border-radius:50%;background:#ddd;margin:0 auto 10px;"></div>`}
-                <h3>${hoTen}</h3>
-                <p>Mã ID: <strong>${maID}</strong></p>
-                <p>Đơn vị: ${donVi}</p>
-                <p>Chứng chỉ AT: <span class="${chungChi === 'Có' ? 'status-ok' : 'status-bad'}">${chungChi}</span></p>
+                <h3>${esc(hoTen)}</h3>
+                <p>Mã ID: <strong>${esc(maID)}</strong></p>
+                <p>Đơn vị: ${esc(donVi)}</p>
+                ${soDienThoai ? `<p>SĐT: <a href="tel:${esc(soDienThoai)}">${esc(soDienThoai)}</a></p>` : ''}
+                <p>Chứng chỉ AT: <span class="${chungChi === 'Có' ? 'status-ok' : 'status-bad'}">${esc(chungChi)}</span></p>
+                ${nhanSu[10] ? `<p>Hiệu lực từ: ${dinhDangThoiDiem(nhanSu[10])}</p>` : ''}
                 <p>Hạn QR: ${hanMaQR}</p>
                 <div class="qr-code" id="my-qr-canvas"></div>
-                <button class="btn-download" onclick="downloadQR('${maID}', '${hoTen}')">📥 Tải QR</button>
+                <button class="btn-download" onclick="downloadQR('${esc(maID)}', '${esc(hoTen)}')">📥 Tải QR</button>
             </div>`;
         new QRCode(document.getElementById('my-qr-canvas'), { text: maID, width: 180, height: 180 });
     }
 
-    // ==========================================
-    // DASHBOARD & QUẢN TRỊ
-    // ==========================================
     async function loadData() {
         const tbody = document.querySelector('#dataTable tbody');
-        const qrContainer = document.getElementById('qrcode-container');
-        tbody.innerHTML = '<tr><td colspan="8">Đang tải...</td></tr>';
-        qrContainer.innerHTML = '';
+        tbody.innerHTML = '<tr><td colspan="9">Đang tải...</td></tr>';
 
         try {
             const response = await fetch(API_URL);
@@ -596,32 +1389,26 @@
             rows.forEach(row => {
                 const tr = document.createElement('tr');
                 const certClass = row[3] === "Có" ? "status-ok" : "status-bad";
-                let hanMa = row[6] ? row[6] : "Không có";
-                let imgHtml = row[5] ? `<a href="${row[5]}" target="_blank">Xem</a>` : "Chưa có";
-                let downloadBtn = `<button onclick="downloadQR('${row[0]}', '${row[1]}')" class="btn-download">📥 Tải QR</button>`;
-                tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td>
-                                <td class="${certClass}">${row[3]}</td><td>${row[4]}</td><td>${hanMa}</td><td>${imgHtml}</td><td>${downloadBtn}</td>`;
+                let hanMa = row[6] ? dinhDangThoiDiem(row[6]) : "Không có";
+                const soDienThoai = row[5] || '';
+                let downloadBtn = `<button onclick="downloadQR('${esc(row[0])}', '${esc(row[1])}')" class="btn-download">📥 Tải QR</button>`;
+                tr.innerHTML = `
+                    <td>${esc(row[0])}</td>
+                    <td>${esc(row[1])}</td>
+                    <td>${esc(row[11] || '')}</td>
+                    <td>${esc(row[2])}</td>
+                    <td>${soDienThoai ? `<a href="tel:${esc(soDienThoai)}">${esc(soDienThoai)}</a>` : ''}</td>
+                    <td class="${certClass}">${esc(row[3])}</td>
+                    <td>${esc(row[4])}</td>
+                    <td>${hanMa}</td>
+                    <td>${downloadBtn}</td>`;
                 tbody.appendChild(tr);
-
-                if (row[0]) {
-                    const qrDiv = document.createElement('div');
-                    qrDiv.className = 'qr-item';
-                    new QRCode(qrDiv, { text: row[0].toString(), width: 80, height: 80 });
-                    const label = document.createElement('p');
-                    label.innerText = row[1]; label.style.fontSize = '11px'; label.style.margin = '5px 0 0 0';
-                    qrDiv.appendChild(label);
-                    qrContainer.appendChild(qrDiv);
-                }
             });
 
             document.getElementById('dash-total-people').innerText = rows.length;
-            document.getElementById('dash-present').innerText = presenceList.length;
-            document.getElementById('dash-vehicles').innerText = presenceList.filter(p => p.loai === 'vehicle').length;
-            document.getElementById('dash-in').innerText = historyList.filter(h => h.hanhDong === 'in' && h.ketQua === 'Hợp lệ').length;
-            document.getElementById('dash-out').innerText = historyList.filter(h => h.hanhDong === 'out' && h.ketQua === 'Hợp lệ').length;
-            document.getElementById('dash-alerts').innerText = historyList.filter(h => h.ketQua.includes('Cảnh báo')).length;
+            capNhatSoLieu();
         } catch (error) {
-            tbody.innerHTML = `<tr><td colspan="8" style="color:red;">Lỗi API.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" style="color:red;">Lỗi API.</td></tr>`;
         }
     }
 
@@ -629,14 +1416,14 @@
         const tbody = document.querySelector('#presenceTable tbody');
         if (!tbody) return;
         tbody.innerHTML = presenceList.length === 0 ? '<tr><td colspan="6">Không có ai trong công trường</td></tr>' :
-            presenceList.map(p => `<tr><td>${p.maID}</td><td>${p.hoTen}</td><td>${p.donVi}</td><td>${p.loai}</td><td>${p.gioVao}</td><td class="status-ok">Đang có mặt</td></tr>`).join('');
+            presenceList.map(p => `<tr><td>${esc(p.maID)}</td><td>${esc(p.hoTen)}</td><td>${esc(p.donVi)}</td><td>${esc(p.loai)}</td><td>${esc(p.gioVao)}</td><td class="status-ok">Đang có mặt</td></tr>`).join('');
     }
 
     function renderHistoryTable() {
         const tbody = document.querySelector('#historyTable tbody');
         if (!tbody) return;
         tbody.innerHTML = historyList.length === 0 ? '<tr><td colspan="6">Chưa có lịch sử</td></tr>' :
-            historyList.slice(0, 50).map(h => `<tr><td>${h.thoiGian}</td><td>${h.maID}</td><td>${h.hoTen}</td><td>${h.hanhDong === 'in' ? 'Vào' : 'Ra'}</td><td class="${h.ketQua.includes('Cảnh báo') ? 'status-bad' : 'status-ok'}">${h.ketQua}</td><td>${h.ghiChu || ''}</td></tr>`).join('');
+            historyList.slice(0, 50).map(h => `<tr><td>${esc(h.thoiGian)}</td><td>${esc(h.maID)}</td><td>${esc(h.hoTen)}</td><td>${h.hanhDong === 'in' ? 'Vào' : 'Ra'}</td><td class="${String(h.ketQua).includes('Cảnh báo') ? 'status-bad' : 'status-ok'}">${esc(h.ketQua)}</td><td>${esc(h.ghiChu || '')}</td></tr>`).join('');
     }
 
     function exportCSV(type) {
@@ -660,15 +1447,63 @@
 
     function downloadQR(maID, hoTen) {
         const tempDiv = document.createElement('div');
-        new QRCode(tempDiv, { text: maID, width: 300, height: 300, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+        new QRCode(tempDiv, {
+            text: maID,
+            width: 300,
+            height: 300,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
         setTimeout(() => {
             const canvas = tempDiv.querySelector('canvas');
             const img = tempDiv.querySelector('img');
             let imageData = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
-            const link = document.createElement('a');
-            link.href = imageData;
-            link.download = `QR_${maID}_${hoTen.replace(/\s+/g, '_')}.png`;
-            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0'; overlay.style.left = '0';
+            overlay.style.width = '100vw'; overlay.style.height = '100vh';
+            overlay.style.backgroundColor = 'rgba(0,0,0,0.8)';
+            overlay.style.zIndex = '9999';
+            overlay.style.display = 'flex';
+            overlay.style.flexDirection = 'column';
+            overlay.style.justifyContent = 'center';
+            overlay.style.alignItems = 'center';
+            overlay.style.padding = '20px';
+
+            const closeBtn = document.createElement('button');
+            closeBtn.innerText = '✖ Đóng';
+            closeBtn.style.position = 'absolute';
+            closeBtn.style.top = '20px';
+            closeBtn.style.right = '20px';
+            closeBtn.style.width = 'auto';
+            closeBtn.style.padding = '10px 20px';
+            closeBtn.onclick = () => document.body.removeChild(overlay);
+
+            const qrImg = document.createElement('img');
+            qrImg.src = imageData;
+            qrImg.style.width = '80%';
+            qrImg.style.maxWidth = '400px';
+            qrImg.style.backgroundColor = 'white';
+            qrImg.style.padding = '20px';
+            qrImg.style.borderRadius = '15px';
+            qrImg.style.marginBottom = '20px';
+
+            const guideText = document.createElement('p');
+            guideText.innerText = `Mã QR: ${maID} - ${hoTen}\n(Vui lòng chụp màn hình để lưu)`;
+            guideText.style.color = 'white';
+            guideText.style.textAlign = 'center';
+            guideText.style.fontSize = '18px';
+            guideText.style.fontWeight = 'bold';
+            guideText.style.whiteSpace = 'pre-line';
+
+            overlay.appendChild(closeBtn);
+            overlay.appendChild(qrImg);
+            overlay.appendChild(guideText);
+            document.body.appendChild(overlay);
+
         }, 100);
     }
 
@@ -694,9 +1529,214 @@
         } catch (error) { console.error("Lỗi tải dữ liệu:", error); }
     }
 
+    // ==========================================
+    // CỔNG CÔNG NHÂN
+    // ==========================================
+    let workerData = null;
+
+    async function workerLogin(maIDTuDong) {
+        const input = document.getElementById('w-login-id');
+        // Khi gọi từ onclick, tham số đầu có thể là Event -> chỉ nhận chuỗi
+        const inputValue = String(typeof maIDTuDong === 'string' ? maIDTuDong : (input.value || '')).trim();
+        const errEl = document.getElementById('w-login-error');
+        const btn = document.getElementById('w-login-btn');
+        errEl.textContent = '';
+
+        if (!inputValue) { errEl.textContent = 'Vui lòng nhập Mã ID hoặc Số điện thoại'; return; }
+
+        if (btn) { btn.disabled = true; btn.innerText = 'Đang tải...'; }
+
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'my_info', query: inputValue }),
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+            });
+            const r = await res.json();
+
+            if (r.status !== 'success') {
+                errEl.textContent = r.message || 'Không tìm thấy thông tin';
+                return;
+            }
+
+            workerData = r;
+            localStorage.setItem('worker_maID', r.nhanSu.maID);
+            renderWorkerPortal(r);
+            document.getElementById('w-login').style.display = 'none';
+            document.getElementById('w-content').style.display = 'block';
+        } catch (e) {
+            errEl.textContent = 'Lỗi kết nối: ' + e.message;
+        } finally {
+            // Luôn mở lại nút dù thành công hay thất bại
+            if (btn) { btn.disabled = false; btn.innerText = '🔓 Đăng nhập'; }
+        }
+    }
+
+    function workerLogout() {
+        localStorage.removeItem('worker_maID');
+        workerData = null;
+        document.getElementById('w-login').style.display = 'block';
+        document.getElementById('w-content').style.display = 'none';
+        document.getElementById('w-login-id').value = '';
+        document.getElementById('w-login-error').textContent = '';
+        const lb = document.getElementById('w-login-btn');
+        if (lb) { lb.disabled = false; lb.innerText = '🔓 Đăng nhập'; }
+    }
+
+    function renderWorkerPortal(r) {
+        const ns = r.nhanSu;
+
+        document.getElementById('w-name').textContent = ns.hoTen || '—';
+        document.getElementById('w-id').textContent = ns.maID || '—';
+        document.getElementById('w-unit').textContent = ns.donVi || '—';
+
+        const statusEl = document.getElementById('w-status');
+        if (r.trangThaiHienTai === 'trong') {
+            statusEl.className = 'w-status in';
+            statusEl.innerHTML = '✅ Đang trong công trường' + (r.gioVaoGanNhat ? '<br><small style="font-weight:normal;opacity:0.9;">Vào lúc: ' + r.gioVaoGanNhat + '</small>' : '');
+        } else {
+            statusEl.className = 'w-status out';
+            statusEl.textContent = '⏸ Đang ở ngoài công trường';
+        }
+
+        document.getElementById('w-stat-days').textContent = r.thongKe.soNgayCong;
+        document.getElementById('w-stat-hours').textContent = r.thongKe.tongGio + 'h';
+        document.getElementById('w-stat-turns').textContent = r.thongKe.soLuot;
+        document.getElementById('w-stat-warn').textContent = r.thongKe.soCanhBao;
+
+        const alerts = [];
+        if (ns.chungChi !== 'Có') {
+            alerts.push({ type: 'danger', title: '⚠️ Thiếu chứng chỉ an toàn', msg: 'Bạn chưa có chứng chỉ AT — sẽ bị chặn khi vào công trường.' });
+        }
+        if (ns.hanQRRaw) {
+            const han = new Date(ns.hanQRRaw);
+            const conLai = Math.ceil((han - new Date()) / (24 * 3600 * 1000));
+            if (conLai < 0) {
+                alerts.push({ type: 'danger', title: '⛔ Mã QR đã hết hạn', msg: 'Hạn: ' + ns.hanQR + '. Vui lòng liên hệ ban quản lý để gia hạn.' });
+            } else if (conLai <= 3) {
+                alerts.push({ type: 'warn', title: '⏰ Mã QR sắp hết hạn', msg: 'Còn ' + conLai + ' ngày (hạn: ' + ns.hanQR + '). Liên hệ ban quản lý để gia hạn.' });
+            }
+        }
+        if (r.trangThaiHienTai === 'trong' && new Date().getHours() >= GIO_CANH_BAO_RA) {
+            alerts.push({ type: 'warn', title: '🌙 Đã muộn', msg: 'Đã quá ' + GIO_CANH_BAO_RA + ':00, đừng quên check-out khi ra về!' });
+        }
+        if (ns.trangThai && ns.trangThai !== 'Đang làm') {
+            alerts.push({ type: 'danger', title: '🚫 Tài khoản không hoạt động', msg: 'Trạng thái: ' + ns.trangThai });
+        }
+
+        const alertsEl = document.getElementById('w-alerts');
+        alertsEl.innerHTML = alerts.map(a =>
+            `<div class="w-alert ${a.type === 'danger' ? 'danger' : ''}">
+                <strong>${a.title}</strong>${a.msg}
+            </div>`
+        ).join('');
+
+        const qrEl = document.getElementById('w-qr-canvas');
+        qrEl.innerHTML = '';
+        
+        // ĐÃ SỬA LỖI MẤT MÃ QR TẠI ĐÂY
+        if (ns.maID && String(ns.maID).trim() !== "" && String(ns.maID) !== "undefined") {
+            try {
+                new QRCode(qrEl, { 
+                    text: String(ns.maID).trim(), 
+                    width: 220, 
+                    height: 220, 
+                    correctLevel: QRCode.CorrectLevel.H 
+                });
+            } catch (err) {
+                console.error("Lỗi vẽ QR:", err);
+                qrEl.innerHTML = '<div style="color:#dc3545;font-size:13px;padding:20px;text-align:center;">Lỗi tạo mã QR. Vui lòng kiểm tra lại Mã ID.</div>';
+            }
+        } else {
+            qrEl.innerHTML = '<div style="color:#dc3545;font-size:13px;padding:20px;text-align:center;">Không tìm thấy Mã ID để tạo QR.</div>';
+        }
+
+        document.getElementById('w-qr-name').textContent = ns.hoTen;
+        document.getElementById('w-qr-meta').innerHTML =
+            'Mã ID: <strong>' + ns.maID + '</strong>' +
+            (ns.hanQR ? ' · Hạn: ' + ns.hanQR : '');
+
+        const histEl = document.getElementById('w-history');
+        if (!r.lichSu || r.lichSu.length === 0) {
+            histEl.innerHTML = '<div style="text-align:center;color:#999;padding:20px;">Chưa có lượt ra vào nào trong 30 ngày qua</div>';
+        } else {
+            histEl.innerHTML = r.lichSu.slice().reverse().map(h => {
+                const isOk = h.ketQua.indexOf('Hợp lệ') === 0;
+                const actionLabel = h.hanhDong === 'in' ? 'VÀO' : (h.hanhDong === 'out' ? 'RA' : '—');
+                return `<div class="w-history-item">
+                    <div>
+                        <div class="h-action ${h.hanhDong}">${actionLabel}</div>
+                        <div class="h-time">${h.thoiGian}</div>
+                    </div>
+                    <div class="h-result ${isOk ? 'ok' : 'bad'}">${isOk ? 'Hợp lệ' : h.ketQua}</div>
+                </div>`;
+            }).join('');
+        }
+    }
+
+    async function wRefresh() {
+        const maID = localStorage.getItem('worker_maID');
+        if (!maID) { showToast('Vui lòng đăng nhập lại'); return; }
+        showToast('Đang làm mới...');
+        await workerLogin(maID);
+        showToast('Đã cập nhật');
+    }
+
+    function wDownloadQR() {
+        if (!workerData) return;
+        downloadQR(workerData.nhanSu.maID, workerData.nhanSu.hoTen);
+    }
+
+    async function wShareQR() {
+        if (!workerData) return;
+        const ns = workerData.nhanSu;
+        const text = `Thẻ QR công trường\nHọ tên: ${ns.hoTen}\nMã ID: ${ns.maID}\nĐơn vị: ${ns.donVi}`;
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: 'Thẻ QR công trường', text: text });
+                return;
+            } catch (e) { }
+        }
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast('Đã copy thông tin thẻ QR');
+        } catch (e) {
+            alert(text);
+        }
+    }
+
+    function wCall(phone) {
+        if (!phone) return;
+        window.location.href = 'tel:' + phone;
+    }
+
+    // ==========================================
+    // KHỞI TẠO
+    // ==========================================
     init();
     renderPresenceTable();
     renderHistoryTable();
+
+    window.addEventListener('load', () => {
+        // Đã xóa logic tự động mở đăng nhập bảo vệ, giúp hiển thị 3 vai trò ngay từ đầu
+        if (currentRole === 'guard' && guardSessionConHan()) {
+            startScanner();
+            capNhatGuardBar();
+            startGuardTimer();
+        }
+    });
+
+    setInterval(() => { if (!document.hidden) syncPresence(); }, 5000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPresence(); });
+
+    document.getElementById('range-from').value = homNayISO();
+    document.getElementById('range-to').value = homNayISO();
+
+    // Khôi phục phiên công nhân nếu đã đăng nhập trước đó
+    if (localStorage.getItem('worker_maID')) {
+        const workerBtn = document.querySelector('.role-btn[onclick*="worker"]');
+        if (workerBtn) setRole('worker', workerBtn);
+    }
 </script>
 </body>
 </html>
